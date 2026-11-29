@@ -1,0 +1,34 @@
+---
+- name: Install Docker and utilities
+  ansible.builtin.apt:
+    name: [docker.io, curl, ca-certificates]
+    state: present
+    update_cache: true
+    cache_valid_time: 86400
+- name: Start Docker
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true
+- name: Create deployment user
+  ansible.builtin.user:
+    name: deploy
+    shell: /bin/bash
+    create_home: true
+    password_lock: true
+- name: Download K3s installer
+  ansible.builtin.get_url:
+    url: https://get.k3s.io
+    dest: /usr/local/src/install-k3s.sh
+    mode: '0700'
+- name: Install K3s once
+  ansible.builtin.command: /bin/sh /usr/local/src/install-k3s.sh
+  environment:
+    INSTALL_K3S_EXEC: "server --disable=traefik --cluster-cidr=10.52.0.0/16 --service-cidr=10.53.0.0/16 --secrets-encryption"
+  args:
+    creates: /usr/local/bin/k3s
+- name: Ensure K3s service is running
+  ansible.builtin.service:
+    name: k3s
+    state: started
+    enabled: true
