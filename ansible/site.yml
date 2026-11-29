@@ -1,0 +1,6 @@
+---
+- name: Configure Ubuntu K3s host
+  hosts: k3s
+  become: true
+  roles:
+    - k3s_host
