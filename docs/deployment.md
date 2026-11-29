@@ -1,0 +1,2 @@
+# Deployment
+Provision an authorized Linux VM with Docker and Compose. Copy compose.yaml and deploy.sh into ~/student-record and configure .env. Make the GHCR package accessible to the VM (public package or authorized registry login). Configure VM_HOST, VM_USER, VM_SSH_KEY and VM_KNOWN_HOSTS secrets; verify host key independently. Set DEPLOY_ENABLED=true only after preparation. Single-instance replacement may interrupt service; rollback uses the previous local image. This is not zero-downtime deployment.
