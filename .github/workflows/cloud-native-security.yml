@@ -1,0 +1,31 @@
+name: Cloud native security
+on:
+  push:
+    branches: [assignment-2]
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Semgrep SAST
+        run: docker run --rm -v "$PWD:/src" semgrep/semgrep semgrep scan --config p/python --error /src/app.py /src/k8s/metrics_app.py
+      - name: Build image
+        run: docker build -f k8s/Dockerfile -t student-cloud:${GITHUB_SHA} .
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: student-cloud:${{ github.sha }}
+          format: table
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+      - name: Publish scanned image
+        run: |
+          IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag student-cloud:$GITHUB_SHA "$IMAGE:$GITHUB_SHA"
+          docker tag student-cloud:$GITHUB_SHA "$IMAGE:cloud-native"
+          docker push "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:cloud-native"
