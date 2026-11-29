@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: student-dashboard
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  student.json: |
+    {"title":"Student Record API","uid":"student-api","schemaVersion":39,"refresh":"15s","panels":[{"id":1,"title":"CPU cores","type":"timeseries","gridPos":{"x":0,"y":0,"w":12,"h":8},"targets":[{"refId":"A","expr":"sum(rate(container_cpu_usage_seconds_total{namespace=\"student\",container=\"api\"}[5m]))"}]},{"id":2,"title":"Memory bytes","type":"timeseries","gridPos":{"x":12,"y":0,"w":12,"h":8},"targets":[{"refId":"A","expr":"sum(container_memory_working_set_bytes{namespace=\"student\",container=\"api\"})"}]},{"id":3,"title":"Requests per second","type":"timeseries","gridPos":{"x":0,"y":8,"w":24,"h":8},"targets":[{"refId":"A","expr":"sum(rate(student_http_requests_total[5m]))"}]}]}
